@@ -1,0 +1,25 @@
+{
+  "name": "QL CLB",
+  "short_name": "Quản lý CLB",
+  "description": "Hệ thống quản lý CLB",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e3b7a",
+  "theme_color": "#0e3b7a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
