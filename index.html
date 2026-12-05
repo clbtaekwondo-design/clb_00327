@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0e3b7a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QL CLB">
+  <title>Hệ thống quản lý CLB</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --splash-dark: #071b3a;
+      --splash-mid: #0e3b7a;
+      --splash-bright: #1958b8;
+      --gold: #fde68a;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #eef3f9;
+    }
+
+    /* ========== MÀN HÌNH CHÀO ẤN TƯỢNG ========== */
+    #loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #ffffff;
+      z-index: 9999;
+      overflow: hidden;
+      background:
+        radial-gradient(800px 440px at 15% 15%, rgba(96, 165, 250, 0.28), transparent 60%),
+        radial-gradient(680px 420px at 85% 85%, rgba(251, 191, 36, 0.16), transparent 55%),
+        linear-gradient(155deg, var(--splash-dark) 0%, var(--splash-mid) 52%, var(--splash-bright) 100%);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease, transform 0.45s ease;
+    }
+
+    #loader::before {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.18), transparent 70%);
+      animation: pulseGlow 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.92); opacity: 0.65; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .splash-card {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 360px;
+      animation: splashEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes splashEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo-ring {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--gold), rgba(255, 255, 255, 0.92) 48%, #93c5fd);
+      box-shadow:
+        0 20px 45px rgba(3, 12, 29, 0.45),
+        0 0 30px rgba(96, 165, 250, 0.25);
+      margin-bottom: 20px;
+    }
+
+    .app-logo {
+      width: 100%;
+      height: 100%;
+      border-radius: 25px;
+      object-fit: cover;
+      background: #ffffff;
+      display: block;
+    }
+
+    .splash-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .splash-title {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .splash-sub {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: rgba(241, 245, 249, 0.82);
+      line-height: 1.5;
+    }
+
+    /* Thanh tiến trình mảnh chạy mượt */
+    .progress-track {
+      width: 210px;
+      height: 4px;
+      margin-top: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      width: 48%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), #ffffff, #93c5fd);
+      animation: progressSweep 1.35s ease-in-out infinite;
+    }
+
+    @keyframes progressSweep {
+      0% { transform: translateX(-105%); }
+      100% { transform: translateX(250%); }
+    }
+
+    .loading-text {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: rgba(226, 232, 240, 0.85);
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    /* ========== IFRAME ỨNG DỤNG ========== */
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* ========== NÚT CÀI ĐẶT PWA (ANDROID / CHROME / EDGE) ========== */
+    #install-banner {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(29, 78, 216, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: none;
+      align-items: center;
+      gap: 9px;
+      z-index: 10000;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    #install-banner:hover {
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 16px 32px rgba(29, 78, 216, 0.5);
+    }
+
+    #install-banner svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* ========== HƯỚNG DẪN CÀI TRÊN iOS (SAFARI) ========== */
+    #ios-guide {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      padding: 22px 20px 26px;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.16);
+      z-index: 10001;
+      display: none;
+      text-align: center;
+      animation: iosSlideUp 0.3s ease;
+    }
+
+    @keyframes iosSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    #ios-guide h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    #ios-guide p {
+      font-size: 13.5px;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    #ios-guide .steps {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    #ios-guide .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    #ios-guide .step-icon {
+      width: 46px;
+      height: 46px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      font-size: 20px;
+    }
+
+    #ios-guide button {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      border: none;
+      padding: 11px 32px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH CHÀO -->
+  <div id="loader">
+    <div class="splash-card">
+      <div class="logo-ring">
+        <img src="logo.png" alt="Logo" class="app-logo" onerror="this.style.display='none'">
+      </div>
+      <div class="splash-kicker">CLB_00327</div>
+      <div class="splash-title">CLB Taekwondo UHT</div>
+      <div class="splash-sub">Hệ thống quản lý CLB chuyên nghiệp</div>
+      <div class="progress-track">
+        <div class="progress-bar"></div>
+      </div>
+      <div class="loading-text">Đang khởi tạo không gian làm việc...</div>
+    </div>
+  </div>
+
+  <!-- IFRAME ỨNG DỤNG -->
+  <iframe
+    id="app-iframe"
+    src="https://script.google.com/macros/s/AKfycbwjudun6fxxRC_VR86Qot7ArSkzNUJpS2oOwaOmz96vyScOTzlZPZUDAL_CmAP-bUc/exec"
+    allow="fullscreen"
+    loading="eager"
+    onload="hideLoader()">
+  </iframe>
+
+  <!-- NÚT CÀI ĐẶT (CHROME / ANDROID / EDGE) -->
+  <button id="install-banner">
+    <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+    Cài đặt ứng dụng
+  </button>
+
+  <!-- HƯỚNG DẪN CÀI TRÊN iOS (SAFARI) -->
+  <div id="ios-guide">
+    <h3>Cài đặt ứng dụng trên iPhone / iPad</h3>
+    <p>Nhấn nút <strong>Chia sẻ</strong> rồi chọn <strong>Thêm vào Màn hình chính</strong></p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">⬆️</div>
+        <span>Chia sẻ</span>
+      </div>
+      <div class="step">
+        <div class="step-icon">➕</div>
+        <span>Thêm vào<br>Màn hình chính</span>
+      </div>
+    </div>
+    <button onclick="document.getElementById('ios-guide').style.display='none'">Đã hiểu</button>
+  </div>
+
+  <script>
+    // Tự động tải lại trang khi được chuyển từ Apps Script (tránh bị trắng)
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('forceReload') === '1') {
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.location.replace(cleanUrl);
+      }
+    })();
+
+    // ========== ẨN LOADER ==========
+    function hideLoader() {
+      const loader = document.getElementById('loader');
+      if (loader && !loader.classList.contains('hidden')) {
+        setTimeout(() => loader.classList.add('hidden'), 250);
+      }
+    }
+    setTimeout(hideLoader, 8000);
+
+    // ========== CÀI ĐẶT PWA ==========
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('install-banner');
+    const iosGuide = document.getElementById('ios-guide');
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+    if (!isStandalone && isIOS) {
+      setTimeout(() => {
+        iosGuide.style.display = 'block';
+      }, 1800);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone) {
+        installBtn.style.display = 'flex';
+      }
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+      deferredPrompt = null;
+    });
+  </script>
+</body>
+</html>
